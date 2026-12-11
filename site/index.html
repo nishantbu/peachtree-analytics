@@ -9,30 +9,100 @@
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <style>
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 24px; }
-  .card { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); text-decoration: none; }
-  .card:hover { border-color: var(--accent-ink); }
-  .card h2 { margin: 0; font-size: 18px; }
-  .card p { margin: 0; color: var(--muted); }
-  .card .tag { font: 400 12px var(--mono); color: var(--faint); }
-  .card .go { margin-top: auto; color: var(--accent-ink); font: 500 13px var(--mono); }
-  .stack { color: var(--muted); max-width: 70ch; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; min-height: calc(100dvh - 56px - 96px); padding-bottom: 32px; }
+  .hero h1 { font-size: clamp(34px, 3.6vw, 52px); line-height: 1.06; letter-spacing: -.03em; margin-bottom: 20px; }
+  .hero .lede { margin-bottom: 32px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  .go { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: var(--r-s); background: var(--ink); color: var(--bg); font-weight: 500; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); transition: opacity .15s var(--ease), transform .12s var(--ease); }
+  .go:hover { opacity: .9; }
+  .go:active { transform: scale(.98); }
+  .quiet { color: var(--muted); font-size: 14px; }
+  .quiet:hover { color: var(--ink); }
+
+  /* Live preview: the next shows from Peachtree Intelligence, printed as a ticket. */
+  .preview { display: block; color: inherit; text-decoration: none; transition: border-color .15s var(--ease); }
+  .preview:hover { border-color: var(--axis); }
+  .pv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 20px 24px 12px; }
+  .pv-head b { font-weight: 500; }
+  .pv-head .meta b { color: var(--accent-ink); font-weight: 500; font-size: 13px; }
+  .pv { width: 100%; font-size: 13px; table-layout: fixed; }
+  .pv td:nth-child(3) { width: 104px; }
+  .pv td.gap { width: 112px; }
+  .pv td { height: 48px; }
+  .pv .when { font-family: var(--mono); color: var(--muted); width: 72px; }
+  .pv .who { line-height: 1.35; overflow: hidden; text-overflow: ellipsis; }
+  .pv .who small { display: block; color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv tbody tr:hover { background: none; }
+
+  .work { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .work a { display: grid; grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1.3fr) 24px; gap: 24px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; transition: background-color .15s var(--ease); }
+  .work a:hover { background: var(--surface); }
+  .work .tag { color: var(--faint); font: 400 12px var(--mono); padding-left: 8px; }
+  .work h3 { font: 500 18px/1.3 var(--sans); margin: 0; }
+  .work p { margin: 0; color: var(--muted); }
+  .work .arr { color: var(--faint); transition: transform .15s var(--ease), color .15s var(--ease); }
+  .work a:hover .arr { color: var(--ink); transform: translateX(3px); }
+  .stack { color: var(--muted); max-width: 68ch; }
+
+  @media (max-width: 960px) { .hero { grid-template-columns: 1fr; gap: 40px; min-height: 0; } }
+  @media (max-width: 720px) {
+    .work a { grid-template-columns: 1fr 24px; gap: 4px 16px; padding: 20px 0; }
+    .work .tag { grid-column: 1; padding: 0; }
+    .work h3, .work p { grid-column: 1; }
+    .work .arr { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+    .pv .gap { display: none; }
+  }
 </style>
-<script type="module">import { themeToggle } from "./assets/ui.js"; themeToggle(document.getElementById("theme"));</script>
+<script type="module">
+  import { themeToggle, money, date, cap } from "./assets/ui.js";
+  themeToggle(document.getElementById("theme"));
+  const TONE = { STALLED: "--bad", SHORT: "--bad", CLOSE: "--warn", "ON TRACK": "--good", CLEARED: "--good", "SOLD OUT": "--good" };
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  try {
+    const r = await fetch("pit/data.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    const next = d.events.filter(e => e.days_to_show >= 0).slice(0, 6);
+    document.getElementById("pv-rows").innerHTML = next.map(e => `<tr>
+      <td class="when">${esc(date(e.date).replace(/, \d{4}$/, ""))}</td>
+      <td class="who">${esc(e.artist)}<small>${esc(e.venue_name)}, ${esc(e.city)}</small></td>
+      <td><span class="status"><span class="dot" style="background:var(${TONE[e.health] || "--neutral"})"></span>${esc(cap(e.health))}</span></td>
+      <td class="n gap">${e.be_gap === null ? "" : `<span class="${e.be_gap < 0 ? "neg" : "pos"}">${esc(money(e.be_gap))}</span>`}</td></tr>`).join("");
+    document.getElementById("pv-behind").textContent = d.kpis.behind_pace;
+    document.getElementById("pv-asof").textContent = `As of ${date(d.as_of)}`;
+    document.getElementById("pv-count").textContent = `${d.events.length} shows tracked`;
+  } catch {
+    document.getElementById("pv-rows").innerHTML = `<tr><td class="empty">Preview unavailable. Open the dashboard for the full table.</td></tr>`;
+  }
+</script>
 </head>
 <body>
-<header class="bar"><div class="bar-in"><a class="home" href="https://nishantbu.github.io">Nishant Upadhyay</a><span class="crumb">Peachtree Analytics</span><span class="sp"></span><button class="btn" id="theme" type="button">Light</button></div></header>
+<header class="bar"><div class="bar-in"><a class="home" href="https://nishantbu.github.io">Nishant Upadhyay</a><span class="sep" aria-hidden="true">/</span><span class="crumb">Peachtree Analytics</span><span class="sp"></span><button class="btn" id="theme" type="button">Light</button></div></header>
 <main>
-  <h1>Peachtree Analytics</h1>
-  <p class="lede">Four of the dashboards I built as Business and Revenue Analyst at Peachtree Entertainment, a Nashville concert and festival promoter. The originals ran in R/Shiny on a PostgreSQL warehouse. These rebuilds run on synthetic data with fictional artist and venue names, so they can be public.</p>
-  <div class="cards">
-    <a class="card" href="pit/"><span class="tag">Reporting</span><h2>Peachtree Intelligence</h2><p>Company reporting tool: ticket pace, break-even risk and settlement for every show.</p><span class="go">Open dashboard →</span></a>
-    <a class="card" href="pricing/"><span class="tag">Pricing</span><h2>Pricing and demand</h2><p>Finds which ticket type drove a year-over-year decline, and tests price changes before they ship.</p><span class="go">Open dashboard →</span></a>
-    <a class="card" href="festival-report/"><span class="tag">Festival</span><h2>Festival post-event report</h2><p>Ticketing, gate scans, food and beverage and lineup audience in one report for sponsors.</p><span class="go">Open dashboard →</span></a>
-    <a class="card" href="tour/"><span class="tag">Box office</span><h2>Artist tour dashboard</h2><p>Every date on a tour: sell-through, paid versus comp tickets and pacing.</p><span class="go">Open dashboard →</span></a>
-  </div>
+  <section class="hero">
+    <div>
+      <h1>Ticket pace, pricing and settlement for a Nashville concert promoter</h1>
+      <p class="lede">Four dashboards I built at Peachtree Entertainment, rebuilt in Python and JavaScript on synthetic data so they can be public.</p>
+      <div class="acts"><a class="go" href="pit/">Open Peachtree Intelligence</a><a class="quiet" href="#work">All four dashboards</a></div>
+    </div>
+    <a class="ticket preview" href="pit/" aria-label="Upcoming shows from Peachtree Intelligence. Open the dashboard">
+      <div class="pv-head"><b>Next shows</b><span class="meta"><b id="pv-behind"></b> behind pace</span></div>
+      <table class="pv"><tbody id="pv-rows"></tbody></table>
+      <div class="perf" aria-hidden="true"></div>
+      <div class="stub"><span class="meta" id="pv-asof"></span><span class="meta" id="pv-count"></span></div>
+    </a>
+  </section>
+
+  <h2 id="work">The four dashboards</h2>
+  <ol class="work">
+    <li><a href="pit/"><span class="tag">Reporting</span><h3>Peachtree Intelligence</h3><p>Company reporting tool: ticket pace, break-even risk and settlement for every show.</p><span class="arr" aria-hidden="true">→</span></a></li>
+    <li><a href="pricing/"><span class="tag">Pricing</span><h3>Pricing and demand</h3><p>Finds which ticket type drove a year-over-year decline, and tests price changes before they ship.</p><span class="arr" aria-hidden="true">→</span></a></li>
+    <li><a href="festival-report/"><span class="tag">Festival</span><h3>Festival post-event report</h3><p>Ticketing, gate scans, food and beverage and lineup audience in one report for sponsors.</p><span class="arr" aria-hidden="true">→</span></a></li>
+    <li><a href="tour/"><span class="tag">Box office</span><h3>Artist tour dashboard</h3><p>Every date on a tour: sell-through, paid versus comp tickets and pacing.</p><span class="arr" aria-hidden="true">→</span></a></li>
+  </ol>
+
   <h2>How it's built</h2>
-  <p class="stack">A Python (pandas) pipeline turns raw ticketing, scanning and point-of-sale exports into one JSON file per dashboard, with pytest covering the business rules. The pages are plain JavaScript and Chart.js with no build step. GitHub Actions runs the tests, rebuilds the data every week so dates stay current, and deploys to GitHub Pages. <a href="https://github.com/nishantbu/peachtree-analytics">Source on GitHub</a></p>
+  <p class="stack">I built the originals as Business and Revenue Analyst at Peachtree Entertainment, in R/Shiny on a PostgreSQL warehouse. Here a Python (pandas) pipeline turns raw ticketing, scanning and point-of-sale exports into one JSON file per dashboard, with pytest covering the business rules. The pages are plain JavaScript and Chart.js with no build step. GitHub Actions runs the tests, rebuilds the data every week so dates stay current, and deploys to GitHub Pages. <a href="https://github.com/nishantbu/peachtree-analytics">Source on GitHub</a></p>
 </main>
 <footer>Synthetic data; artist and venue names are fictional, festival brands kept. <a href="https://nishantbu.github.io">Back to my portfolio</a></footer>
 </body>

@@ -1,9 +1,9 @@
-import { loadData, table, kpi, money, num, pct, date, compact, themeToggle, chartTheme, css } from "../assets/ui.js";
+import { loadData, table, kpi, rank, cap, money, num, pct, date, compact, themeToggle, chartTheme, css } from "../assets/ui.js";
 
 const TONE = { STALLED: "--bad", SHORT: "--bad", CLOSE: "--warn", "ON TRACK": "--good", CLEARED: "--good",
   "SOLD OUT": "--good", COMPLETED: "--neutral", "ON SALE": "--neutral", "NOT ON SALE": "--neutral", "NO DATA": "--neutral" };
 const BE_TONE = { ABOVE: "--good", BELOW: "--bad" };
-const status = (v, tone) => v ? `<span class="status"><span class="dot" style="background:var(${tone[v] || "--neutral"})"></span>${v}</span>` : "";
+const status = (v, tone) => v ? `<span class="status"><span class="dot" style="background:var(${tone[v] || "--neutral"})"></span>${cap(v)}</span>` : "";
 const signed = v => v === null || v === undefined ? "" : `<span class="${v < 0 ? "neg" : "pos"}">${money(v)}</span>`;
 
 themeToggle(document.getElementById("theme"));
@@ -11,11 +11,11 @@ themeToggle(document.getElementById("theme"));
 try {
   const d = await loadData();
   const k = d.kpis, up = d.events.filter(e => e.days_to_show >= 0);
-  document.getElementById("asof").textContent = `As of ${date(d.as_of)} · ${d.events.length} shows tracked`;
+  document.getElementById("asof").textContent = `As of ${date(d.as_of)}, ${d.events.length} shows tracked`;
   const K = document.getElementById("kpis");
   kpi(K, "Upcoming shows", num(k.upcoming_shows), `${num(k.shows_this_week)} this week`);
-  kpi(K, "Tickets out", compact(k.upcoming_tickets), "upcoming shows");
-  kpi(K, "Upcoming gross", "$" + compact(k.upcoming_gross));
+  kpi(K, "Tickets out", num(k.upcoming_tickets), "upcoming shows");
+  kpi(K, "Upcoming gross", money(k.upcoming_gross), "upcoming shows");
   kpi(K, "Behind pace", num(k.behind_pace), "stalled, short or close");
   kpi(K, "No deal on file", num(k.no_deal), "break-even unknown");
 
@@ -24,7 +24,7 @@ try {
   const active = new Set();
   const chips = document.getElementById("chips");
   chips.innerHTML = d.health_order.filter(h => counts[h]).map(h =>
-    `<button class="chip" type="button" aria-pressed="false" data-h="${h}"><span class="dot" style="background:var(${TONE[h]})"></span>${h}<span class="k">${counts[h]}</span></button>`).join("");
+    `<button class="chip" type="button" aria-pressed="false" data-h="${h}"><span class="dot" style="background:var(${TONE[h]})"></span>${cap(h)}<span class="k">${counts[h]}</span></button>`).join("");
   const shows = table(document.getElementById("shows"), d.events, [
     { key: "artist", label: "Artist" },
     { key: "venue_name", label: "Venue" },
@@ -55,12 +55,19 @@ try {
     kpi(S, s === "NO PRISM" ? "No deal match" : s[0] + s.slice(1).toLowerCase(), num(st.counts[s] ?? 0));
   table(document.getElementById("settle"), st.rows, [
     { key: "artist", label: "Artist" }, { key: "venue_name", label: "Venue" }, { key: "date", label: "Date", fmt: date },
-    { key: "settle", label: "State" },
+    { key: "settle", label: "State", fmt: cap },
     { key: "total_gross", label: "Feed gross", num: true, fmt: money },
     { key: "act_gross", label: "Settled gross", num: true, fmt: money },
     { key: "settle_gap", label: "Gap", num: true, html: signed },
     { key: "act_net_profit", label: "Net profit", num: true, html: signed },
   ]);
+
+  // Health for upcoming shows as a ranked list; the dot carries the status colour, the bar stays neutral.
+  const hs = d.health_order.filter(h => up.some(e => e.health === h));
+  const healthList = () => rank(document.getElementById("health"),
+    hs.map(h => ({ label: cap(h), value: up.filter(e => e.health === h).length, dot: css(TONE[h]) })));
+  healthList();
+  document.addEventListener("themechange", healthList);
 
   // Charts wait for Chart.js (deferred); the tables above never depend on it.
   const charts = () => {
@@ -70,19 +77,12 @@ try {
       const weekly = new Chart(document.getElementById("weekly"), {
         type: "bar",
         data: { labels: d.weekly.map(w => date(w.week_start.slice(0, 10)).replace(/, \d{4}$/, "")),
-          datasets: [{ data: d.weekly.map(w => w.gross), backgroundColor: css("--accent") }] },
+          datasets: [{ data: d.weekly.map(w => w.gross), maxBarThickness: 28,
+            backgroundColor: d.weekly.map((_, i) => css(i === d.weekly.length - 1 ? "--accent" : "--bar")) }] },
         options: { maintainAspectRatio: false, scales: { y: { ticks: { callback: v => "$" + compact(v) } }, x: { grid: { display: false } } },
-          plugins: { title: { display: true, text: "Gross added per week", align: "start", color: css("--ink") },
-            tooltip: { callbacks: { label: c => money(c.raw) } } } },
+          plugins: { tooltip: { callbacks: { label: c => money(c.raw) } } } },
       });
-      const hs = d.health_order.filter(h => up.some(e => e.health === h));
-      const health = new Chart(document.getElementById("health"), {
-        type: "bar",
-        data: { labels: hs, datasets: [{ data: hs.map(h => up.filter(e => e.health === h).length), backgroundColor: hs.map(h => css(TONE[h])) }] },
-        options: { indexAxis: "y", maintainAspectRatio: false, scales: { x: { ticks: { precision: 0 } }, y: { grid: { display: false } } },
-          plugins: { title: { display: true, text: "Upcoming shows by health", align: "start", color: css("--ink") } } },
-      });
-      return [weekly, health];
+      return [weekly];
     };
     let live = make();
     document.addEventListener("themechange", () => { live.forEach(c => c.destroy()); live = make(); });

@@ -58,9 +58,22 @@ export function table(el, rows, cols, { search, filter } = {}) {
   return { render };
 }
 
-export function kpi(el, label, value, note = "") {
+// Headline figure. An unknown reads "Unknown", never a zero or a dash. lead marks the one figure that gets the accent.
+export function kpi(el, label, value, note = "", { lead = false } = {}) {
+  const v = value === "" ? `<span class="kpi-value unknown">Unknown</span>` : `<span class="kpi-value">${esc(value)}</span>`;
   el.insertAdjacentHTML("beforeend",
-    `<div class="kpi"><span class="kpi-label">${esc(label)}</span><span class="kpi-value">${esc(value === "" ? "—" : value)}</span>${note ? `<span class="kpi-note">${esc(note)}</span>` : ""}</div>`);
+    `<div class="kpi${lead ? " lead" : ""}"><span class="kpi-label">${esc(label)}</span>${v}${note ? `<span class="kpi-note">${esc(note)}</span>` : ""}</div>`);
+}
+
+// Feed labels arrive upper case ("ON TRACK"); the page shows them in sentence case.
+export const cap = s => s ? s[0] + s.slice(1).toLowerCase() : "";
+
+// Ranked list with thin bars: the small, different-in-kind companion to a page's main chart.
+// items: [{label, value, text?, dot?}]; dot is a CSS colour.
+export function rank(el, items) {
+  const max = Math.max(...items.map(i => i.value), 1);
+  el.innerHTML = items.map(i => `<li><span class="lbl">${i.dot ? `<span class="dot" style="background:${i.dot}"></span>` : ""}${esc(i.label)}</span>` +
+    `<span class="v">${esc(i.text ?? num(i.value))}</span><span class="b" style="width:${(i.value / max * 100).toFixed(1)}%"></span></li>`).join("");
 }
 
 export function themeToggle(button) {
@@ -80,10 +93,22 @@ export const css = name => getComputedStyle(document.documentElement).getPropert
 export function chartTheme() {
   const C = globalThis.Chart;
   if (!C) return;
-  C.defaults.color = css("--muted");
+  C.defaults.color = css("--faint");
   C.defaults.borderColor = css("--line");
   C.defaults.font.family = css("--mono");
   C.defaults.font.size = 11;
   C.defaults.plugins.legend.display = false;
+  C.defaults.plugins.legend.labels.boxWidth = 8;
+  C.defaults.plugins.legend.labels.boxHeight = 8;
+  C.defaults.plugins.legend.labels.color = css("--muted");
+  C.defaults.plugins.tooltip.backgroundColor = css("--raise");
+  C.defaults.plugins.tooltip.titleColor = css("--ink");
+  C.defaults.plugins.tooltip.bodyColor = css("--muted");
+  C.defaults.plugins.tooltip.borderColor = css("--axis");
+  C.defaults.plugins.tooltip.borderWidth = 1;
+  C.defaults.plugins.tooltip.cornerRadius = 6;
+  C.defaults.plugins.tooltip.padding = 10;
+  C.defaults.elements.bar.borderRadius = 2;
+  C.defaults.scale.border = { display: false };
   C.defaults.animation = matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 300 };
 }

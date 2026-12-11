@@ -4,9 +4,9 @@ themeToggle(document.getElementById("theme"));
 try {
   const d = await loadData(), k = d.kpis;
   document.getElementById("title").textContent = `${d.artist}: ${d.tour} tour`;
-  document.getElementById("asof").textContent = `As of ${date(d.as_of)} · ${k.shows} dates`;
+  document.getElementById("asof").textContent = `As of ${date(d.as_of)}, ${k.shows} dates`;
   const K = document.getElementById("kpis");
-  kpi(K, "Tour gross", money(k.gross));
+  kpi(K, "Tour gross", money(k.gross), "all dates");
   kpi(K, "Tickets out", num(k.tickets_out), `${k.played} of ${k.shows} dates played`);
   kpi(K, "Sell-through", pct(k.sell_through), "tickets out / capacity");
   kpi(K, "Average paid ticket", k.avg_price === null ? "" : "$" + k.avg_price.toFixed(2));
@@ -26,7 +26,7 @@ try {
     const make = () => { chartTheme(); return new Chart(document.getElementById("pace"), {
       type: "line",
       data: { labels: d.pacing.map(p => date(p.day)), datasets: [{ data: d.pacing.map(p => p.tickets),
-        borderColor: css("--accent-ink"), backgroundColor: css("--accent"), pointRadius: 0, borderWidth: 2, tension: .2 }] },
+        borderColor: css("--accent"), backgroundColor: css("--accent"), pointRadius: 0, pointHoverRadius: 4, borderWidth: 2, tension: .25 }] },
       options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
         scales: { x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } }, y: { ticks: { callback: v => compact(v) } } },
         plugins: { tooltip: { callbacks: { label: c => `${num(c.raw)} tickets` } } } } }); };

@@ -12,31 +12,31 @@
 <script type="module" src="pricing.js"></script>
 </head>
 <body>
-<header class="bar"><div class="bar-in"><a class="home" href="https://nishantbu.github.io">Nishant Upadhyay</a><a class="crumb" href="../">Peachtree Analytics</a><span class="sp"></span><button class="btn" id="theme" type="button">Light</button></div></header>
+<header class="bar"><div class="bar-in"><a class="home" href="https://nishantbu.github.io">Nishant Upadhyay</a><span class="sep" aria-hidden="true">/</span><a class="crumb" href="../">Peachtree Analytics</a><span class="sp"></span><button class="btn" id="theme" type="button">Light</button></div></header>
 <main>
   <h1>Pricing and demand</h1>
   <p class="lede" id="lede">Ticket sales fell year over year. This tool found where: one ticket type, GR, not the whole event. It also lets management test a price change before committing to it.</p>
-  <section class="kpis" id="kpis" aria-label="Year over year"></section>
+  <section class="ticket" aria-label="Headline figures"><div class="kpis" id="kpis"></div><div class="perf" aria-hidden="true"></div><div class="stub"><span class="meta" id="asof"></span><span class="meta">Synthetic data</span></div></section>
 
   <h2>Where the decline came from</h2>
-  <p class="sub">Tickets by type, each year. Nearly all of the drop is the GR ticket, which all but disappeared in the second year.</p>
-  <div class="grid2">
-    <div class="panel"><div class="chart"><canvas id="types" role="img" aria-label="Tickets by type and year"></canvas></div></div>
-    <div class="panel"><div class="chart"><canvas id="curve" role="img" aria-label="Share of final sales reached across the on-sale window, by year"></canvas></div></div>
+  <p class="sub">Tickets by type, each year. Nearly all of the drop is the GR ticket, in amber, which all but disappeared in the second year.</p>
+  <div class="split">
+    <div class="panel"><p class="cap">Tickets by type and year</p><div class="chart"><canvas id="types" role="img" aria-label="Tickets by type and year"></canvas></div></div>
+    <div class="panel"><p class="cap">Share of final sales reached across the on-sale window</p><div class="chart sm"><canvas id="curve" role="img" aria-label="Share of final sales reached across the on-sale window, by year"></canvas></div></div>
   </div>
 
   <h2>What if we change prices?</h2>
   <p class="sub" id="whatif-sub"></p>
-  <div class="grid2">
+  <div class="split">
     <div class="panel" id="sliders"></div>
     <div>
-      <section class="kpis" id="result" aria-live="polite"></section>
-      <p class="sub" style="margin-top:12px">Elasticity is how strongly buyers react to price: at 1.0 a 10% price rise loses about 10% of volume. The 0.8 default is an assumption, not fitted to this data. Tiers move independently; buyers trading between tiers is not modelled.</p>
+      <section class="ticket" aria-label="Scenario result"><div class="kpis" id="result" aria-live="polite"></div></section>
+      <p class="sub" style="margin-top:16px">Elasticity is how strongly buyers react to price: at 1.0 a 10% price rise loses about 10% of volume. The 0.8 default is an assumption, not fitted to this data. Tiers move independently; buyers trading between tiers is not modelled.</p>
       <div class="slider"><label for="el">Elasticity</label><input type="range" id="el" min="0" max="2" step="0.1" value="0.8"><output id="el-o" for="el">0.8</output></div>
       <button class="btn" id="reset" type="button">Reset prices</button>
     </div>
   </div>
 </main>
-<footer>Synthetic data; the event name is fictional. Original built in R/Shiny at Peachtree Entertainment, 2025–26; this rebuild is Python (pandas) + JavaScript. <a href="https://github.com/nishantbu/peachtree-analytics">Source</a></footer>
+<footer>Synthetic data; the event name is fictional. Original built in R/Shiny at Peachtree Entertainment, 2025-26; this rebuild is Python (pandas) + JavaScript. <a href="https://github.com/nishantbu/peachtree-analytics">Source</a></footer>
 </body>
 </html>
