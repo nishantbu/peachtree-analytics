@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peachtree Analytics · Nishant Upadhyay</title>
+<meta name="description" content="Four live-events dashboards built at Peachtree Entertainment, rebuilt in Python and JavaScript on synthetic data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 24px; }
+  .card { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); text-decoration: none; }
+  .card:hover { border-color: var(--accent-ink); }
+  .card h2 { margin: 0; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); }
+  .card .tag { font: 400 12px var(--mono); color: var(--faint); }
+  .card .go { margin-top: auto; color: var(--accent-ink); font: 500 13px var(--mono); }
+  .stack { color: var(--muted); max-width: 70ch; }
+</style>
+<script type="module">import { themeToggle } from "./assets/ui.js"; themeToggle(document.getElementById("theme"));</script>
+</head>
+<body>
+<header class="bar"><div class="bar-in"><a class="home" href="https://nishantbu.github.io">Nishant Upadhyay</a><span class="crumb">Peachtree Analytics</span><span class="sp"></span><button class="btn" id="theme" type="button">Light</button></div></header>
+<main>
+  <h1>Peachtree Analytics</h1>
+  <p class="lede">Four of the dashboards I built as Business and Revenue Analyst at Peachtree Entertainment, a Nashville concert and festival promoter. The originals ran in R/Shiny on a PostgreSQL warehouse. These rebuilds run on synthetic data with fictional artist and venue names, so they can be public.</p>
+  <div class="cards">
+    <a class="card" href="pit/"><span class="tag">Reporting</span><h2>Peachtree Intelligence</h2><p>Company reporting tool: ticket pace, break-even risk and settlement for every show.</p><span class="go">Open dashboard →</span></a>
+    <a class="card" href="pricing/"><span class="tag">Pricing</span><h2>Pricing and demand</h2><p>Finds which ticket type drove a year-over-year decline, and tests price changes before they ship.</p><span class="go">Open dashboard →</span></a>
+    <a class="card" href="festival-report/"><span class="tag">Festival</span><h2>Festival post-event report</h2><p>Ticketing, gate scans, food and beverage and lineup audience in one report for sponsors.</p><span class="go">Open dashboard →</span></a>
+    <a class="card" href="tour/"><span class="tag">Box office</span><h2>Artist tour dashboard</h2><p>Every date on a tour: sell-through, paid versus comp tickets and pacing.</p><span class="go">Open dashboard →</span></a>
+  </div>
+  <h2>How it's built</h2>
+  <p class="stack">A Python (pandas) pipeline turns raw ticketing, scanning and point-of-sale exports into one JSON file per dashboard, with pytest covering the business rules. The pages are plain JavaScript and Chart.js with no build step. GitHub Actions runs the tests, rebuilds the data every week so dates stay current, and deploys to GitHub Pages. <a href="https://github.com/nishantbu/peachtree-analytics">Source on GitHub</a></p>
+</main>
+<footer>Synthetic data; artist and venue names are fictional, festival brands kept. <a href="https://nishantbu.github.io">Back to my portfolio</a></footer>
+</body>
+</html>

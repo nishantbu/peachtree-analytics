@@ -1,0 +1,3 @@
+"event_year","total_tickets","total_orders","total_revenue","ga_tickets","vip_tickets","parking_tickets","avg_ticket_price","avg_ga_price","avg_vip_price","avg_parking_price","unique_states","pct_texas","on_sale_date","last_sale_date","days_on_sale"
+2024,21976,12261,1823076.79,15832,2588,3556,99.67,97.36,206.2,32.42,56,94.6224193636712,2024-08-06,2024-10-12,67
+2025,15274,7412,1389080.97,9607,2714,2953,109.26,105.72,201.48,36.05,60,90.6949165941972,2025-06-19,2025-09-26,99
